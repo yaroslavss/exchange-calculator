@@ -4,16 +4,18 @@ import { useEffect, useState } from "react";
 
 export default function App() {
   const [amount, setAmount] = useState(1);
+  const [from, setFrom] = useState("EUR");
+  const [to, setTo] = useState("CAD");
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    async function getData() {
+    async function convert() {
       setLoading(true);
       try {
         const res = await fetch(
-          `https://api.frankfurter.dev/v1/latest?amount=${amount}&from=EUR&to=USD`,
+          `https://api.frankfurter.dev/v1/latest?amount=${amount}&from=${from}&to=${to}`,
         );
 
         if (!res.ok) {
@@ -31,8 +33,8 @@ export default function App() {
       }
     }
 
-    getData();
-  }, [amount]);
+    convert();
+  }, [amount, from, to]);
 
   console.log(result);
 
@@ -45,7 +47,7 @@ export default function App() {
   }
 
   function renderResult() {
-    return <p>{result?.rates?.USD}</p>;
+    return <p>{result?.rates && result.rates[to]}</p>;
   }
 
   return (
@@ -55,13 +57,13 @@ export default function App() {
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
       />
-      <select>
+      <select value={from} onChange={(e) => setFrom(e.target.value)}>
         <option value="USD">USD</option>
         <option value="EUR">EUR</option>
         <option value="CAD">CAD</option>
         <option value="INR">INR</option>
       </select>
-      <select>
+      <select value={to} onChange={(e) => setTo(e.target.value)}>
         <option value="USD">USD</option>
         <option value="EUR">EUR</option>
         <option value="CAD">CAD</option>
